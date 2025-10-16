@@ -1,0 +1,31 @@
+# ================================================
+# Maven pipeline for TestNG + JaCoCo (show coverage, no publish)
+# ================================================
+
+trigger:
+- main   # or your branch name
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+# Step 1: Checkout the source code
+- checkout: self
+
+# Step 2: Run Maven tests with JaCoCo coverage enabled
+- task: Maven@3
+  displayName: "Maven"
+  inputs:
+    mavenPomFile: 'pom.xml'                          
+    goals: 'clean verify -Dsurefire.suiteXmlFiles=testng.xml'
+    mavenOptions: '-Xmx3072m'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.11'                         # Change to 1.17 if needed
+    jdkArchitectureOption: 'x64'
+    publishJUnitResults: true
+    testResultsFiles: '**/target/surefire-reports/TEST-*.xml'
+    codeCoverageToolOption: 'JaCoCo'
+    codeCoverageClassFilesDirectories: '$(System.DefaultWorkingDirectory)/**/classes'
+    codeCoverageSourceDirectories: '$(System.DefaultWorkingDirectory)/src/main/java'
+    codeCoverageSummaryFile: '$(System.DefaultWorkingDirectory)/target/site/jacoco/jacoco.xml'
+    codeCoverageFailIfEmpty: true
